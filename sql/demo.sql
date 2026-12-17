@@ -1,13 +1,4 @@
-python - <<'PY'
-from pathlib import Path
-from pwdlib import PasswordHash
 
-hasher = PasswordHash.recommended()
-
-demo_hash = hasher.hash("DemoPass123")
-admin_hash = hasher.hash("AdminPass123")
-
-sql = f"""
 USE personal_finance;
 
 START TRANSACTION;
@@ -15,8 +6,8 @@ START TRANSACTION;
 INSERT INTO users
 (id, login, password_hash, last_name, first_name, middle_name, is_admin)
 VALUES
-(1, 'demo', '{demo_hash}', 'Иванов', 'Иван', 'Иванович', 0),
-(2, 'admin', '{admin_hash}', 'Администратор', 'Системы', NULL, 1);
+(1, 'demo', '$argon2id$v=19$m=65536,t=3,p=4$jS9kCgKGgXrYzIXDjI8xug$FBCl/eHC2Z69mKAvTvrDsxAx/3HyRMN8K7GacIJWQXU', 'Иванов', 'Иван', 'Иванович', 0),
+(2, 'admin', '$argon2id$v=19$m=65536,t=3,p=4$ZjiTewwZvTUVRW7f13yV2Q$tW1VOLuts5prafauZqSYKVmVt6KvJnPbUw/OPoggoZY', 'Администратор', 'Системы', NULL, 1);
 
 
 INSERT INTO accounts
@@ -79,9 +70,3 @@ VALUES
 (3, 6, 2, 1, '2026-12-01', '2026-12-31', 1000);
 
 COMMIT;
-"""
-
-Path("sql/demo.sql").write_text(sql, encoding="utf-8")
-
-print("Файл sql/demo.sql успешно создан")
-PY
