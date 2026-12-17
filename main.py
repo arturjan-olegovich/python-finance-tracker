@@ -1,3 +1,6 @@
+from routers.accounts import router as accounts_router
+from routers.catalogs import router as catalogs_router
+
 import os
 
 from fastapi import FastAPI, Request
@@ -38,7 +41,8 @@ async def check_origin(request: Request, call_next):
 
 
 app.include_router(auth_router)
-
+app.include_router(accounts_router)
+app.include_router(catalogs_router)
 
 @app.get("/")
 def index():

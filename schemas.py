@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
@@ -32,3 +34,45 @@ class UserResponse(BaseModel):
     first_name: str
     middle_name: str | None
     is_admin: bool
+
+Name255 = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, min_length=1, max_length=255)
+]
+
+Money = Annotated[
+    Decimal,
+    Field(max_digits=14, decimal_places=2)
+]
+
+
+class AccountData(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: Name255
+    account_type_id: int = Field(gt=0)
+    currency_id: int = Field(gt=0)
+    initial_balance: Money = Decimal("0.00")
+
+
+class AccountResponse(AccountData):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    user_id: int
+
+
+class TypeResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+
+
+class AccountTypeResponse(TypeResponse):
+    description: str | None
+
+
+class CurrencyResponse(TypeResponse):
+    code: str
+    symbol: str
