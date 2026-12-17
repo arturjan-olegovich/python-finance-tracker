@@ -172,3 +172,25 @@ class BudgetResponse(BudgetData):
     currency: CurrencyResponse
     spent: Decimal
     remaining: Decimal
+
+
+class ExpenseReport(BaseModel):
+    category_id: int
+    category: str
+    currency: str
+    total: Decimal
+
+
+class MonthlyReport(BaseModel):
+    month: str
+    currency: str
+    income: Decimal
+    expense: Decimal
+
+
+class BalanceReport(BaseModel):
+    account_id: int
+    account: str
+    currency: str
+    initial_balance: Decimal
+    balance: Decimal
