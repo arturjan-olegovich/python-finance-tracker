@@ -1,14 +1,17 @@
+import os
 from pathlib import Path
 
-from fastapi import Depends, HTTPException
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi import FastAPI, Request, Depends, HTTPException
+from fastapi.responses import JSONResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
+from starlette.middleware.sessions import SessionMiddleware
 
 from database import get_db
 from models import User
 
+from routers.auth import router as auth_router
 from routers.accounts import router as accounts_router
 from routers.catalogs import router as catalogs_router
 from routers.categories import router as categories_router
@@ -16,14 +19,6 @@ from routers.tags import router as tags_router
 from routers.transactions import router as transactions_router
 from routers.budgets import router as budgets_router
 from routers.reports import router as reports_router
-
-import os
-
-from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
-from starlette.middleware.sessions import SessionMiddleware
-
-from routers.auth import router as auth_router
 
 
 app = FastAPI(title="Учёт личных финансов")
@@ -39,6 +34,7 @@ app.mount(
 templates = Jinja2Templates(
     directory=str(BASE_DIR / "templates")
 )
+
 
 app.add_middleware(
     SessionMiddleware,
@@ -77,6 +73,7 @@ app.include_router(transactions_router)
 app.include_router(budgets_router)
 app.include_router(reports_router)
 
+
 @app.get("/login", response_class=HTMLResponse, include_in_schema=False)
 def login_page(request: Request):
     return templates.TemplateResponse(
@@ -102,7 +99,10 @@ def index(
     sections = {
         "accounts": "Счета",
         "categories": "Категории",
-        "tags": "Теги"
+        "tags": "Теги",
+        "transactions": "Транзакции",
+        "budgets": "Бюджеты",
+        "reports": "Отчёты"
     }
 
     if user.is_admin:
@@ -110,11 +110,14 @@ def index(
         sections["account-types"] = "Типы счетов"
 
     if section not in sections:
-        raise HTTPException(status_code=404, detail="Раздел не найден")
+        raise HTTPException(
+            status_code=404,
+            detail="Раздел не найден"
+        )
 
     return templates.TemplateResponse(
         request=request,
-        name="crud.html",
+        name="reports.html" if section == "reports" else "crud.html",
         context={
             "user": user,
             "sections": sections,

@@ -21,8 +21,7 @@ header {
 }
 
 .header-content,
-.user-info,
-.actions {
+.user-info {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -56,6 +55,10 @@ nav a {
     border-radius: 6px;
 }
 
+nav a:hover {
+    background: #dbeafe;
+}
+
 nav a.active {
     background: #2563eb;
     color: white;
@@ -83,13 +86,20 @@ label {
     font-size: 14px;
 }
 
-input, select, textarea {
+input,
+select,
+textarea {
     width: 100%;
     padding: 10px;
     border: 1px solid #cbd5e1;
     border-radius: 5px;
     font: inherit;
     background: white;
+}
+
+input:disabled,
+select:disabled {
+    background: #e2e8f0;
 }
 
 textarea {
@@ -103,6 +113,7 @@ button {
     border: none;
     border-radius: 5px;
     padding: 10px 14px;
+    font: inherit;
     cursor: pointer;
 }
 
@@ -118,6 +129,15 @@ button.danger {
     background: #dc2626;
 }
 
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+[hidden] {
+    display: none !important;
+}
+
 .table-wrap {
     overflow-x: auto;
 }
@@ -131,10 +151,19 @@ th, td {
     padding: 12px;
     text-align: left;
     border-bottom: 1px solid #e2e8f0;
+    vertical-align: middle;
 }
 
 th {
     background: #f1f5f9;
+}
+
+td.actions {
+    white-space: nowrap;
+}
+
+td.actions button {
+    margin: 3px;
 }
 
 #message:empty {
@@ -160,5 +189,41 @@ th {
 
     .container {
         padding: 12px;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+}
+
+@media print {
+    header,
+    nav,
+    .no-print,
+    #message {
+        display: none !important;
+    }
+
+    body {
+        background: white;
+        color: black;
+    }
+
+    .container {
+        max-width: 100%;
+        padding: 0;
+    }
+
+    .panel {
+        border: none;
+        padding: 0;
+    }
+
+    .table-wrap {
+        overflow: visible;
+    }
+
+    th, td {
+        border: 1px solid #888;
     }
 }

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h2 class="no-print">Отчёты</h2>
+
+<section class="panel no-print">
+
+    <form id="report-form" class="fields">
+
+        <label>
+            Вид отчёта
+
+            <select name="report">
+                <option value="expenses">
+                    Расходы по категориям
+                </option>
+
+                <option value="monthly">
+                    Доходы и расходы по месяцам
+                </option>
+
+                <option value="balances">
+                    Остатки по счетам
+                </option>
+            </select>
+        </label>
+
+        <label>
+            Дата от
+            <input name="date_from" type="date" required>
+        </label>
+
+        <label>
+            Дата до
+            <input name="date_to" type="date" required>
+        </label>
+
+        <label>
+            &nbsp;
+            <button type="submit">Сформировать отчёт</button>
+        </label>
+
+    </form>
+
+    <button
+        id="report-print"
+        type="button"
+        class="secondary"
+        disabled
+    >
+        Печать
+    </button>
+
+</section>
+
+<section class="panel">
+
+    <h3 id="report-title"></h3>
+    <p id="report-period"></p>
+
+    <div class="table-wrap">
+        <table>
+            <thead id="report-head"></thead>
+            <tbody id="report-body"></tbody>
+        </table>
+    </div>
+
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/reports.js" defer></script>
+{% endblock %}

@@ -10,6 +10,7 @@
         <h3 id="editor-title">Добавить запись</h3>
 
         <form id="editor-form">
+
             <div class="fields" id="editor-fields"></div>
 
             <button type="submit">Сохранить</button>
@@ -21,17 +22,63 @@
     </section>
 
     <section class="panel">
+
         <form id="filters" class="fields">
+
             <label>
                 Поиск
-                <input name="q" placeholder="Название">
+                <input name="q" placeholder="{% if section == 'transactions' %}Комментарий{% else %}Название{% endif %}">
+            </label>
+
+            {% if section == "transactions" %}
+
+            <label>
+                Дата от
+                <input name="date_from" type="date">
             </label>
 
             <label>
+                Дата до
+                <input name="date_to" type="date">
+            </label>
+
+            <label>
+                Тип операции
+                <select name="transaction_type_id"></select>
+            </label>
+
+            <label>
+                Счёт
+                <select name="account_id"></select>
+            </label>
+
+            <label>
+                Категория
+                <select name="category_id"></select>
+            </label>
+
+            <label>
+                Тег
+                <select name="tag_id"></select>
+            </label>
+
+            {% endif %}
+
+            <label>
                 Сортировка
+
                 <select name="sort">
+                    {% if section in ["transactions", "budgets"] %}
+
+                    <option value="desc">Сначала новые</option>
+                    <option value="asc">Сначала старые</option>
+
+                    {% else %}
+
                     <option value="asc">А — Я</option>
                     <option value="desc">Я — А</option>
+
+                    {% endif %}
                 </select>
             </label>
 
@@ -39,6 +86,7 @@
                 &nbsp;
                 <button type="submit">Найти</button>
             </label>
+
         </form>
 
         <div class="table-wrap">
@@ -47,8 +95,8 @@
                 <tbody id="table-body"></tbody>
             </table>
         </div>
-    </section>
 
+    </section>
 </div>
 
 {% endblock %}
