@@ -1,3 +1,14 @@
+from pathlib import Path
+
+from fastapi import Depends, HTTPException
+from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from sqlalchemy.orm import Session
+
+from database import get_db
+from models import User
+
 from routers.accounts import router as accounts_router
 from routers.catalogs import router as catalogs_router
 from routers.categories import router as categories_router
@@ -16,6 +27,18 @@ from routers.auth import router as auth_router
 
 
 app = FastAPI(title="Учёт личных финансов")
+
+BASE_DIR = Path(__file__).resolve().parent
+
+app.mount(
+    "/static",
+    StaticFiles(directory=str(BASE_DIR / "static")),
+    name="static"
+)
+
+templates = Jinja2Templates(
+    directory=str(BASE_DIR / "templates")
+)
 
 app.add_middleware(
     SessionMiddleware,
@@ -54,6 +77,48 @@ app.include_router(transactions_router)
 app.include_router(budgets_router)
 app.include_router(reports_router)
 
-@app.get("/")
-def index():
-    return {"message": "Сервер работает"}
+@app.get("/login", response_class=HTMLResponse, include_in_schema=False)
+def login_page(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="login.html",
+        context={"user": None}
+    )
+
+
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
+def index(
+    request: Request,
+    section: str = "accounts",
+    db: Session = Depends(get_db)
+):
+    user_id = request.session.get("user_id")
+    user = db.get(User, user_id) if user_id else None
+
+    if user is None:
+        request.session.clear()
+        return RedirectResponse("/login", status_code=303)
+
+    sections = {
+        "accounts": "Счета",
+        "categories": "Категории",
+        "tags": "Теги"
+    }
+
+    if user.is_admin:
+        sections["currencies"] = "Валюты"
+        sections["account-types"] = "Типы счетов"
+
+    if section not in sections:
+        raise HTTPException(status_code=404, detail="Раздел не найден")
+
+    return templates.TemplateResponse(
+        request=request,
+        name="crud.html",
+        context={
+            "user": user,
+            "sections": sections,
+            "section": section,
+            "heading": sections[section]
+        }
+    )

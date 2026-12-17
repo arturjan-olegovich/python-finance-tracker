@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="columns">
+
+    <section class="panel">
+        <h2>Вход в систему</h2>
+
+        <form id="login-form">
+            <label>
+                Логин
+                <input name="login" required maxlength="100">
+            </label>
+
+            <label>
+                Пароль
+                <input name="password" type="password" required>
+            </label>
+
+            <button type="submit">Войти</button>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>Регистрация</h2>
+
+        <form id="register-form">
+            <label>
+                Логин
+                <input name="login" required maxlength="100">
+            </label>
+
+            <label>
+                Пароль
+                <input name="password" type="password"
+                       required minlength="8" maxlength="128">
+            </label>
+
+            <label>
+                Фамилия
+                <input name="last_name" required maxlength="100">
+            </label>
+
+            <label>
+                Имя
+                <input name="first_name" required maxlength="100">
+            </label>
+
+            <label>
+                Отчество
+                <input name="middle_name" maxlength="100">
+            </label>
+
+            <button type="submit">Зарегистрироваться</button>
+        </form>
+    </section>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const login = document.getElementById("login-form");
+    const register = document.getElementById("register-form");
+
+    login.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        try {
+            const data = Object.fromEntries(new FormData(login));
+
+            await api("/api/auth/login", "POST", data);
+            location.href = "/";
+        } catch (error) {
+            setMessage(error.message, true);
+        }
+    });
+
+    register.addEventListener("submit", async event => {
+        event.preventDefault();
+
+        try {
+            const data = Object.fromEntries(new FormData(register));
+
+            data.middle_name = data.middle_name || null;
+
+            await api("/api/auth/register", "POST", data);
+
+            login.elements.login.value = data.login;
+            register.reset();
+
+            setMessage("Регистрация успешна. Теперь войдите в систему.");
+        } catch (error) {
+            setMessage(error.message, true);
+        }
+    });
+});
+</script>
+{% endblock %}
