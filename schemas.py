@@ -1,3 +1,4 @@
+from pydantic import NaiveDatetime
 from decimal import Decimal
 
 from typing import Annotated
@@ -119,3 +120,33 @@ class CurrencyData(BaseModel):
     code: str = Field(pattern=r"^[A-Z]{3}$")
     name: Name
     symbol: str = Field(min_length=1, max_length=10)
+
+
+class TransactionBase(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    account_id: int = Field(gt=0)
+    to_account_id: int | None = Field(default=None, gt=0)
+    category_id: int | None = Field(default=None, gt=0)
+    transaction_type_id: int = Field(gt=0)
+    date: NaiveDatetime
+    amount: Money = Field(gt=0)
+    comment: str | None = Field(default=None, max_length=2000)
+
+
+class TransactionData(TransactionBase):
+    tag_ids: list[Annotated[int, Field(gt=0)]] = Field(
+        default_factory=list
+    )
+
+
+class TransactionResponse(TransactionBase):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    user_id: int
+    account: AccountResponse
+    to_account: AccountResponse | None
+    category: CategoryResponse | None
+    transaction_type: TypeResponse
+    tags: list[TagResponse]
