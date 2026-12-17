@@ -76,3 +76,31 @@ class AccountTypeResponse(TypeResponse):
 class CurrencyResponse(TypeResponse):
     code: str
     symbol: str
+
+
+class CategoryData(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: Name255
+    category_type_id: int = Field(gt=0)
+    parent_category_id: int | None = Field(default=None, gt=0)
+
+
+class CategoryResponse(CategoryData):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    user_id: int
+
+
+class TagData(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: Name
+
+
+class TagResponse(TagData):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    user_id: int

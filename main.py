@@ -1,5 +1,7 @@
 from routers.accounts import router as accounts_router
 from routers.catalogs import router as catalogs_router
+from routers.categories import router as categories_router
+from routers.tags import router as tags_router
 
 import os
 
@@ -43,6 +45,9 @@ async def check_origin(request: Request, call_next):
 app.include_router(auth_router)
 app.include_router(accounts_router)
 app.include_router(catalogs_router)
+app.include_router(categories_router)
+app.include_router(tags_router)
+
 
 @app.get("/")
 def index():
