@@ -3,6 +3,7 @@ from routers.catalogs import router as catalogs_router
 from routers.categories import router as categories_router
 from routers.tags import router as tags_router
 from routers.transactions import router as transactions_router
+from routers.budgets import router as budgets_router
 
 import os
 
@@ -49,6 +50,7 @@ app.include_router(catalogs_router)
 app.include_router(categories_router)
 app.include_router(tags_router)
 app.include_router(transactions_router)
+app.include_router(budgets_router)
 
 @app.get("/")
 def index():

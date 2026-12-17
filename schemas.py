@@ -1,3 +1,4 @@
+from datetime import date
 from pydantic import NaiveDatetime
 from decimal import Decimal
 
@@ -150,3 +151,24 @@ class TransactionResponse(TransactionBase):
     category: CategoryResponse | None
     transaction_type: TypeResponse
     tags: list[TagResponse]
+
+
+class BudgetData(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    category_id: int = Field(gt=0)
+    currency_id: int = Field(gt=0)
+    period_start: date
+    period_end: date
+    amount_limit: Money = Field(gt=0)
+
+
+class BudgetResponse(BudgetData):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    user_id: int
+    category: CategoryResponse
+    currency: CurrencyResponse
+    spent: Decimal
+    remaining: Decimal
