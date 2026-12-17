@@ -7,17 +7,22 @@
     <h2>{{ heading }}</h2>
 
     <section class="panel">
-        <h3 id="editor-title">Добавить запись</h3>
-
         <form id="editor-form">
+
+            <div class="editor-header">
+                <h3 id="editor-title">Добавить запись</h3>
+
+                <div class="editor-actions">
+                    <button type="submit">Сохранить</button>
+
+                    <button type="button" class="secondary" id="cancel" hidden>
+                        Отмена
+                    </button>
+                </div>
+            </div>
 
             <div class="fields" id="editor-fields"></div>
 
-            <button type="submit">Сохранить</button>
-
-            <button type="button" class="secondary" id="cancel" hidden>
-                Отмена
-            </button>
         </form>
     </section>
 

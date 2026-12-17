@@ -36,21 +36,20 @@
             <input name="date_to" type="date" required>
         </label>
 
-        <label>
-            &nbsp;
-            <button type="submit">Сформировать отчёт</button>
-        </label>
+        <div class="report-actions">
+
+            <button type="submit">
+                Сформировать отчёт
+            </button>
+
+            <button id="report-print"
+                    type="button"
+                    class="secondary"
+                    disabled>Печать</button>
+
+        </div>
 
     </form>
-
-    <button
-        id="report-print"
-        type="button"
-        class="secondary"
-        disabled
-    >
-        Печать
-    </button>
 
 </section>
 
