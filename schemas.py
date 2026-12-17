@@ -104,3 +104,18 @@ class TagResponse(TagData):
 
     id: int
     user_id: int
+
+
+class AccountTypeData(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    name: Name
+    description: str | None = Field(default=None, max_length=2000)
+
+
+class CurrencyData(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    code: str = Field(pattern=r"^[A-Z]{3}$")
+    name: Name
+    symbol: str = Field(min_length=1, max_length=10)
